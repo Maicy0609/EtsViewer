@@ -13,6 +13,7 @@ from widgets import TSListView, ContentJsonViewer
 _MENU_OPEN_DIR = 0
 _MENU_AUTO_DIR = 1
 _MENU_RELOAD = 2
+_MENU_ON_TOP = 3
 
 # ETS 用户目录名：20 位以上大写十六进制
 _ETS_DIR_RE = re.compile(r"[0-9A-F]{20,}")
@@ -44,12 +45,23 @@ class Viewer(wx.Frame):
         open_menu.Append(_MENU_AUTO_DIR, "自动选择文件夹")
         open_menu.Append(_MENU_RELOAD, "刷新文件夹")
         open_menu.Enable(_MENU_RELOAD, False)
+        open_menu.AppendCheckItem(_MENU_ON_TOP, "窗口置顶")
         open_menu.Bind(wx.EVT_MENU, self._load_choose_dir, id=_MENU_OPEN_DIR)
         open_menu.Bind(wx.EVT_MENU, self._load_default_dir, id=_MENU_AUTO_DIR)
         open_menu.Bind(wx.EVT_MENU, self._reload, id=_MENU_RELOAD)
+        open_menu.Bind(wx.EVT_MENU, self._toggle_on_top, id=_MENU_ON_TOP)
         self.menu_bar.Append(open_menu, "操作")
         self.SetMenuBar(self.menu_bar)
         self._open_menu = open_menu
+
+    def _toggle_on_top(self, event: wx.CommandEvent) -> None:
+        """切换窗口置顶"""
+        style = self.GetWindowStyleFlag()
+        if event.IsChecked():
+            style |= wx.STAY_ON_TOP
+        else:
+            style &= ~wx.STAY_ON_TOP
+        self.SetWindowStyleFlag(style)
 
     def _reload(self, *_args: object) -> None:
         """刷新当前目录"""

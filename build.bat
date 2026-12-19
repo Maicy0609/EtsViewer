@@ -53,7 +53,7 @@ set "CC=%ZIG%"
   --output-filename=EtsViewer.exe ^
   --nofollow-import-to=numpy,scipy,pandas,matplotlib,PIL,Pillow,tkinter,unittest,pydoc,doctest,setuptools,pip,wheel,wx.adv,wx.html,wx.html2,wx.net,wx.xml,wx.xrc,wx.media,wx.richtext,wx.stc,wx.aui,wx.propgrid,wx.ribbon,wx.dataview,wx.grid,wx.glcanvas ^
   --python-flag=no_docstrings,no_asserts,no_site ^
-  --product-name=EtsViewer --file-version=1.0.1 --product-version=1.0.1 ^
+  --product-name=EtsViewer --file-version=1.0.2 --product-version=1.0.2 ^
   main.py || goto :err
 
 if exist "build\EtsViewer" rmdir /s /q "build\EtsViewer"
