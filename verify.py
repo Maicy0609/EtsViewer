@@ -278,11 +278,27 @@ def run_clean_contract() -> list[str]:
 def run_ui(root: str) -> list[str]:
     """真实目录走一遍控件链路：加载 + 逐条渲染"""
     import wx  # 延迟导入，--skip-ui 时不需要
-    from widgets import ContentJsonViewer
+    from widgets import ContentJsonViewer, TSListView
 
     app = wx.App(False)  # type: ignore[no-untyped-call]  # noqa: F841
     frame = wx.Frame(None)
     problems: list[str] = []
+
+    # 排序后选中项应跟着作业移动，不能再次加载作业而丢失翻页位置。
+    selected: list[str] = []
+    view = TSListView(frame, selected.append)
+    view._rows = [("1", 1700000000.0), ("2", 1700000060.0)]
+    view._refresh()
+    state = wx.LIST_STATE_SELECTED | wx.LIST_STATE_FOCUSED
+    view.SetItemState(0, state, state)
+    for col, expected in ((1, 1), (0, 1), (0, 0)):
+        event = wx.ListEvent(wx.EVT_LIST_COL_CLICK.typeId, view.GetId())
+        event.SetColumn(col)
+        view.GetEventHandler().ProcessEvent(event)
+        if (view.GetItemText(expected) != "2" or view.GetItemState(expected, state) != state
+                or selected != ["2"]):
+            problems.append(f"按第 {col + 1} 列排序后选中项丢失或重复加载")
+
     for exam in sorted(os.listdir(root)):
         ep = join(root, exam)
         if not isdir(ep):
