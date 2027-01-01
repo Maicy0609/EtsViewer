@@ -91,6 +91,8 @@ class TSListView(wx.ListCtrl):
             self.SetItem(index, 1, mtime_string)
 
     def _on_col_click(self, event: wx.ListEvent) -> None:
+        selected = self.GetNextItem(-1, state=wx.LIST_STATE_SELECTED)
+        name = self.GetItemText(selected) if selected != -1 else None
         col = event.GetColumn()
         if col == self._sort_col:
             self._sort_desc = not self._sort_desc
@@ -99,6 +101,14 @@ class TSListView(wx.ListCtrl):
             # 切到时间列时默认新日期靠上，切到文件名时默认 A→Z
             self._sort_desc = col == 1
         self._refresh()
+        if name is not None:
+            index = self.FindItem(-1, name)
+            if index != -1:
+                # 仅恢复列表状态，避免再次加载作业并跳回第一页。
+                state = wx.LIST_STATE_SELECTED | wx.LIST_STATE_FOCUSED
+                with wx.EventBlocker(self, wx.EVT_LIST_ITEM_SELECTED.typeId):
+                    self.SetItemState(index, state, state)
+                self.EnsureVisible(index)
 
     def _on_item_selected(self, event: wx.ListEvent) -> None:
         item = event.GetItem()
